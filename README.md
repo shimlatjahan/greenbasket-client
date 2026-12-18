@@ -4,8 +4,8 @@ GreenBasket is a full-stack online grocery marketplace and delivery platform tha
 
 ## Links
 
-- **Live Site (Client):** `<UPDATE_WITH_VERCEL_LIVE_URL>`
-- **Live API (Server):** `<UPDATE_WITH_RENDER_LIVE_URL>`
+- **Live Site (Client):** https://greenbasket-client-seven.vercel.app
+- **Live API (Server):** https://greenbasket-server-orcin.vercel.app
 - **Client Repository:** https://github.com/shimlatjahan/greenbasket-client
 - **Server Repository:** https://github.com/shimlatjahan/greenbasket-server
 
@@ -81,7 +81,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 ## Local Setup
 
 ```bash
-git clone [https://github.com/shimlatjahan/greenbasket-client.git](https://github.com/shimlatjahan/greenbasket-client.git)
+git clone https://github.com/shimlatjahan/greenbasket-client.git
 cd greenbasket-client
 npm install
 # Create .env.local with NEXT_PUBLIC_API_URL
