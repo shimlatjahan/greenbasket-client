@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #059669;
+  --color-brand-dark: #047857;
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+html,
+body {
+  background-color: #f8faf9;
+  color: #111827;
+  overflow-x: hidden;
+}
