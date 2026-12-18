@@ -19,6 +19,12 @@ import { apiFetch } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 import { formatRoleLabel } from '@/lib/auth-helpers';
 
+export interface ProfileTabProps {
+  title?: string;
+  subtitle?: string;
+  defaultRole?: string;
+}
+
 interface ProfileData {
   id?: string;
   _id?: string;
@@ -37,7 +43,11 @@ function unwrapProfile(res: unknown): ProfileData {
   return obj.data && typeof obj.data === 'object' ? obj.data : obj;
 }
 
-export default function AdminProfileTab() {
+export default function AdminProfileTab({
+  title = 'Edit Admin Profile',
+  subtitle = 'Update your account details stored in GreenBasket.',
+  defaultRole = 'admin',
+}: ProfileTabProps = {}) {
   const { data: session } = useSession();
 
   const [name, setName] = useState('');
@@ -45,7 +55,7 @@ export default function AdminProfileTab() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [image, setImage] = useState('');
-  const [role, setRole] = useState('admin');
+  const [role, setRole] = useState(defaultRole);
   const [isActive, setIsActive] = useState(true);
 
   const [loading, setLoading] = useState(true);
@@ -65,14 +75,18 @@ export default function AdminProfileTab() {
       setPhone(profile.phone || '');
       setAddress(profile.address || '');
       setImage(profile.image || '');
-      setRole(profile.role || (session?.user as { role?: string } | undefined)?.role || 'admin');
+      setRole(
+        profile.role ||
+          (session?.user as { role?: string } | undefined)?.role ||
+          defaultRole
+      );
       setIsActive(profile.isActive !== false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profile.');
     } finally {
       setLoading(false);
     }
-  }, [session?.user]);
+  }, [session?.user, defaultRole]);
 
   useEffect(() => {
     loadProfile();
@@ -118,7 +132,8 @@ export default function AdminProfileTab() {
       );
       toast.success('Profile updated successfully.');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
+      const msg =
+        err instanceof Error ? err.message : 'Failed to update profile.';
       setError(msg);
       toast.error(msg);
     } finally {
@@ -134,7 +149,7 @@ export default function AdminProfileTab() {
     );
   }
 
-  const initials = (name || email || 'A')
+  const initials = (name || email || 'U')
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -148,16 +163,18 @@ export default function AdminProfileTab() {
           {image && /^https?:\/\/\S+$/i.test(image.trim()) ? (
             <img
               src={image.trim()}
-              alt={name || 'Admin avatar'}
+              alt={name || 'Profile avatar'}
               className="h-24 w-24 rounded-full border-2 border-emerald-100 object-cover shadow-sm"
             />
           ) : (
             <div className="flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-800">
-              {initials || 'A'}
+              {initials || 'U'}
             </div>
           )}
 
-          <h2 className="mt-4 text-lg font-bold text-gray-900">{name || 'Admin User'}</h2>
+          <h2 className="mt-4 text-lg font-bold text-gray-900">
+            {name || 'GreenBasket User'}
+          </h2>
           <p className="mt-0.5 text-sm text-gray-500">{email || '—'}</p>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -167,7 +184,9 @@ export default function AdminProfileTab() {
             </span>
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                isActive ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'
+                isActive
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'bg-rose-50 text-rose-700'
               }`}
             >
               {isActive ? 'Active' : 'Inactive'}
@@ -185,13 +204,11 @@ export default function AdminProfileTab() {
         </div>
       </div>
 
-      <div className="lg:col-span-2 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm lg:col-span-2">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-gray-900">Edit Admin Profile</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
-              Update your account details stored in GreenBasket.
-            </p>
+            <h3 className="text-base font-bold text-gray-900">{title}</h3>
+            <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>
           </div>
           {savedAt ? (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -211,13 +228,16 @@ export default function AdminProfileTab() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="admin-name" className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label
+                htmlFor="profile-name"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
                 Full Name
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
-                  id="admin-name"
+                  id="profile-name"
                   type="text"
                   required
                   value={name}
@@ -228,13 +248,16 @@ export default function AdminProfileTab() {
             </div>
 
             <div>
-              <label htmlFor="admin-email" className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label
+                htmlFor="profile-email"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
                 Email (Read-only)
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
-                  id="admin-email"
+                  id="profile-email"
                   type="email"
                   value={email}
                   readOnly
@@ -247,13 +270,16 @@ export default function AdminProfileTab() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="admin-phone" className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label
+                htmlFor="profile-phone"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
                 Phone Number
               </label>
               <div className="relative">
                 <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
-                  id="admin-phone"
+                  id="profile-phone"
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -264,13 +290,16 @@ export default function AdminProfileTab() {
             </div>
 
             <div>
-              <label htmlFor="admin-image" className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label
+                htmlFor="profile-image"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
                 Profile Image URL
               </label>
               <div className="relative">
                 <ImageIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
-                  id="admin-image"
+                  id="profile-image"
                   type="url"
                   value={image}
                   onChange={(e) => setImage(e.target.value)}
@@ -282,13 +311,16 @@ export default function AdminProfileTab() {
           </div>
 
           <div>
-            <label htmlFor="admin-address" className="mb-1.5 block text-xs font-semibold text-gray-700">
+            <label
+              htmlFor="profile-address"
+              className="mb-1.5 block text-xs font-semibold text-gray-700"
+            >
               Address
             </label>
             <div className="relative">
               <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <textarea
-                id="admin-address"
+                id="profile-address"
                 rows={3}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
